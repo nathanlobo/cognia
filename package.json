@@ -1,7 +1,7 @@
 {
   "name": "cognia",
-  "version": "0.1.0",
-  "private": true,
+  "version": "1.0.0",
+  "license": "MIT",
   "scripts": {
     "dev:next": "next dev -p 3000",
     "dev": "node scripts/sync-schema.js && next dev -p 3000",

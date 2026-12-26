@@ -1,225 +1,55 @@
-```markdown
-# COGNIA | SIH 2026
+# Cognia
 
-> **Privacy-First Dual-Task Exergaming & Person-Centered Cognitive Therapy Platform for Dementia Care**  
-> *Developed for the Smart India Hackathon (SIH) 2026 — Team Elite Control*
+**[Live Hosted Demo](https://cogniax.vercel.app)** · [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
----
+Cognia is an open-source web app for guided seated movement and personalized memory exercises. It gives people living with mild cognitive impairment (MCI) or dementia a predictable daily routine and gives caregivers tools to review participation and progress.
 
-## 📌 Project Overview
+## How it works
 
-**COGNIA** is a web-based digital therapeutic platform engineered to mitigate cognitive decline in patients with Mild Cognitive Impairment (MCI) and early-to-moderate Dementia. By integrating **Dual-Task Exergaming** with **Kitwood’s Person-Centered Care Framework**, COGNIA combines real-time seated physical movement tracking with dynamic cognitive recall exercises.
+- **On-device pose tracking.** MediaPipe Pose uses WebAssembly to track 33 body landmarks in the browser. All camera-frame processing stays on the device. The app sends zero camera frames or video to the server and stores session results such as accuracy and reaction times.
+- **A deterministic six-step session.** The patient goes through greeting and orientation, a mood check-in, paced breathing, dual-task exergaming, an everyday-task check, and feedback. A fixed sequence and short instructions make the flow easier to follow.
+- **Personalized level generation.** Inspired by Tom Kitwood’s Personhood framework, Cognia uses caregiver-provided preferences and familiar experiences to ground recall prompts. The Groq generator targets seven rounds, varies its seed and difficulty, and supplies recent questions to reduce repetition. The client requests fresh rounds without caching. A built-in round set covers provider failures.
+- **Voice with fallbacks.** Browser Web Speech handles recognition when available. Groq Whisper can transcribe microphone audio sent through the server fallback. Deepgram supplies streamed speech output, with browser speech synthesis as a fallback. On-screen controls also support completing sessions without voice input.
+- **Caregiver data and reports.** Supabase stores profiles, caregiver–patient relationships, and session history. Multi-tenant isolation depends on Supabase Row Level Security (RLS) policies for each deployment. The checked-in schema is a table export, so configure and verify policies for your authentication model before using real patient data. The dashboard generates downloadable caregiver reports with jsPDF from session data.
 
-Designed specifically to address accessibility gaps in regional demographics—including the North Eastern Region (NER) of India—COGNIA eliminates static clinical repetition through dynamic LLM-driven prompt generation, client-side computer vision, and hands-free voice interaction.
+## Run locally
 
----
+Install [Node.js](https://nodejs.org/) 24 LTS and npm, then run:
 
-## ⚡ Key Features
-
-* **Dual-Task Exergaming:** Simultaneously engages physical motor execution (seated exercises) and cognitive recall to stimulate neuroplasticity and BDNF production.
-* **Deterministic 6-Step Session Loop:** A structured Next.js state machine that eliminates navigation friction and prevents patient disorientation.
-* **100% On-Device Pose Tracking:** Utilizes MediaPipe WebAssembly (WASM) to process video frames frame-by-frame inside local browser RAM—video data never touches a server.
-* **Dynamic AI Prompt Generation:** Uses Groq-hosted LLMs with contextual seeding, caregiver-provided patient preferences, and recent-question history to generate seven-round sessions.
-* **Anti-Repetition Engine:** Implements dynamic seed routing and anti-caching headers (`Cache-Control: no-store`) to ensure non-repetitive, fresh interactions every session.
-* **Multimodal Voice Interface:** Uses browser Web Speech recognition first, Groq Whisper as an STT fallback, and Deepgram streaming TTS with browser speech fallback.
-* **Caregiver Dashboard:** Tracks session accuracy, reaction times, consistency, mood check-ins, streaks, AI-generated insights, and downloadable PDF reports.
-
----
-
-## 🧠 Clinical & Neurobiological Foundation
-
-
-```
-
-[Seated Physical Task] + [Cognitive Recall]
-│
-▼
-Irisin Release
-│
-▼
-Hippocampal BDNF
-│
-▼
-Synaptogenesis & Neuroplasticity
-
-```
-
-1. **BDNF & Synaptogenesis:** Physical movement releases muscle-derived irisin, stimulating **Brain-Derived Neurotrophic Factor (BDNF)** in the hippocampus. Concurrent cognitive stimulation forces newly formed neurons into active neural circuits.
-2. **Tom Kitwood’s Personhood Framework:** Replaces rigid clinical exams (like standard MMSE/MoCA tests) with personalized identity anchors—wrapping arithmetic, recall, and matching exercises inside familiar household and regional context.
-3. **Zero Fall-Risk Design:** All physical interactions are calibrated strictly for seated execution (head tilts, arm raises, upper-body posture alignment).
-
----
-
-## 🔄 The 6-Step Daily Session Flow
-
-
-```
-
-┌───────────────────────────────────────────────────────────────────┐
-│                   COGNIA SESSION STATE MACHINE                    │
-├───────────────────────────────────────────────────────────────────┤
-│ Step 1: Greeting & Orientation ---> Temporal orientation          │
-│ Step 2: Mood & Affective Check ---> Baseline emotional tracking   │
-│ Step 3: Guided Breathing Pacer ---> Anxiety reduction             │
-│ Step 4: Dual-Task Exergaming   ---> MediaPipe + Dynamic AI Quiz   │
-│ Step 5: Task Verification      ---> Offline task confirmation     │
-│ Step 6: Feedback & Streaks     ---> Longitudinal logging          │
-└───────────────────────────────────────────────────────────────────┘
-
-```
-
----
-
-## 🏗 System Architecture
-
-
-```
-
-```
-              ┌───────────────────────────────┐
-              │    CAREGIVER ONBOARDING UI    │
-              │ (Profile, Favorites, Context) │
-              └───────────────┬───────────────┘
-                              │
-                              ▼
-
-```
-
-┌───────────────────┐    ┌─────────────────┐    ┌───────────────────┐
-│  PATIENT DEVICE   │    │ SUPABASE ENGINE │    │ DYNAMIC AI ENGINE │
-│ ───────────────── │    │ ─────────────── │    │ ───────────────── │
-│ • Web Speech API  │<==>│ • PostgreSQL DB │<==>│ • Groq LLM        │
-│ • MediaPipe WASM  │    │ • RLS Security  │    │ • Anti-Cache Seed │
-│ • Local Processing│    │ • Profiling     │    │ • NER Context     │
-└───────────────────┘    └────────┬────────┘    └───────────────────┘
-│
-▼
-┌───────────────────────────────┐
-│     CAREGIVER DASHBOARD       │
-│ (Progress & PDF Reports)       │
-└───────────────────────────────┘
-
-```
-
----
-
-## 🛡 Privacy & Security Architecture
-
-* **Client-Side Pose Processing:** MediaPipe processes camera frames in the browser. The application sends landmark-derived session results rather than video files to the server.
-* **Data Minimization:** Session results store performance indicators such as accuracy, reaction time, timestamp, mood, and round results; caregiver profile preferences are stored for personalization.
-* **Row Level Security (RLS):** Patient records in PostgreSQL are isolated per caregiver/institution using cryptographic user-ID authentication policies.
-* **Non-Diagnostic Positioning:** COGNIA is presented as a cognitive wellness companion and does not replace professional medical assessment or care.
-
----
-
-## 🛠 Tech Stack
-
-| Domain | Technology | Purpose |
-| :--- | :--- | :--- |
-| **Frontend Framework** | Next.js (React) | Application architecture & state machine management |
-| **Styling & UI** | Tailwind CSS / Lucide | High-contrast, accessible UI design |
-| **Computer Vision** | MediaPipe Pose (WASM) | Client-side 33-landmark 3D skeletal tracking |
-| **Voice Processing** | Web Speech API, Groq Whisper, Deepgram | Speech recognition with a server fallback and streaming text-to-speech |
-| **AI Generator** | Groq via AI SDK | Dynamic, context-injected prompt generation |
-| **Database** | Supabase (PostgreSQL) | Profiles, relationships, question bank, session results, preferences, and streaks |
-| **Deployment** | Vercel | Edge rendering and zero-latency routing |
-
-### Application Routes
-
-* `/` — Landing and role selection.
-* `/patient` — Patient login, daily session, check-in, memories, activities, routine, and profile views.
-* `/caregiver` — Caregiver login, patient management, progress dashboard, insights, and PDF export.
-* `/terms` — Terms, privacy, and consent information.
-
-The server-side API routes are `/api/generate-levels`, `/api/generate-insights`, `/api/replenish-bank`, `/api/transcribe`, and `/api/tts`.
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-* Node.js (v18.0.0 or higher)
-* npm, yarn, or pnpm
-* Modern web browser with webcam and microphone permissions (Chrome/Edge recommended)
-
-### Installation
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/nathanlobo/Cognia.git
-   cd Cognia
-
-```
-
-2. **Install dependencies:**
 ```bash
-npm install
-
+git clone https://github.com/nathanlobo/cognia.git
+cd cognia
+npm ci
+cp .env.example .env.local
 ```
 
+On PowerShell, use `Copy-Item .env.example .env.local`. Set the Supabase URL and public anon key for a development project with Cognia’s tables and access policies. Review [the environment template](.env.example) for optional voice, AI, and sign-in services.
 
-3. **Configure Environment Variables:**
-Create a `.env.local` file in the root directory:
-```env
-# Supabase Configuration
-NEXT_PUBLIC_SUPABASE_URL=https://your-supabase-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
-
-# AI and Voice Provider Configuration
-GROQ_API_KEY=your-groq-api-key
-DEEPGRAM_API_KEY=your-deepgram-api-key
-
-# Optional development-only demo seeding and automatic login
-NEXT_PUBLIC_ENABLE_AUTO_LOGIN=false
-
-```
-
-
-4. **Run the development server:**
 ```bash
-npm run dev
-
+npm run dev:next
 ```
 
+Open [localhost:3000](http://localhost:3000). See the [contributing guide](CONTRIBUTING.md) for database setup, schema sync, and validation.
 
-5. **Access the application:**
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+## Application routes
 
----
+| Route | Purpose |
+| --- | --- |
+| `/` | Public landing page |
+| `/app`, `/app/login` | Sign-in and role selection |
+| `/app/reset-password`, `/auth/callback` | Password reset and Google sign-in completion |
+| `/app/caregiver`, `/app/caregiver/profile` | Caregiver dashboard, reports, and account settings |
+| `/app/patient`, `/app/patient/session` | Patient home and guided daily session |
+| `/app/patient/{activities,checkin,memories,profile,routine}` | Patient activities, check-ins, memories, profile, and routine |
+| `/app/invite/[code]` | Patient onboarding via caregiver invite |
+| `/privacy`, `/terms` | Privacy policy and terms |
 
-## 💼 Business & Scaling Model (B2B SaaS)
+Older links for `/login`, `/caregiver`, `/patient`, and `/invite/[code]` still resolve. The [API routes](app/api) cover authentication, invites, patient creation, prompt and insight generation, and speech.
 
-COGNIA operates a hybrid model focused on scalable enterprise deployment:
+## Contributing
 
-* **B2C Caregiver Subscription:** Direct access for individual families to run daily routines at home.
-* **B2B Institutional Licensing:** A planned enterprise tier for **Memory Care Clinics, Rehabilitation Centers, and Neurology Departments**, potentially providing:
-* Multi-patient centralized management portals.
-* Longitudinal progression telemetry and automated PDF clinical trend exports.
-* Custom API integrations with Electronic Health Record (EHR) systems.
+See [CONTRIBUTING.md](CONTRIBUTING.md) to set up a development environment and submit a pull request. Report bugs or propose improvements through the [issue chooser](https://github.com/nathanlobo/cognia/issues/new/choose).
 
-The current implementation includes caregiver patient management, longitudinal session telemetry, and PDF reports. EHR integrations and subscription billing are not implemented yet.
+## License
 
-
-
----
-
-## 👥 Team Details — Elite Control (SIH 2026)
-
-* **Project:** COGNIA — Privacy-First Dual-Task Exergaming Platform
-* **Event:** Smart India Hackathon (SIH) 2026
-* **Category:** Healthcare & Digital Therapeutics / Software
-
----
-
-## 📄 License
-
-This project is developed for evaluation under the **Smart India Hackathon 2026**. All rights reserved.
-
----
-
-## Contributors
-
-* [**Nathan Lobo**](https://github.com/nathanlobo)
-* [**Joshua Fernandes**](https://github.com/JoshuaFernandes-code)
-* [**Chinmayee Kelkar**](https://github.com/Cyee22)
+Cognia is available under the [MIT License](LICENSE). Copyright © 2026 [Nathan Lobo](https://github.com/nathanlobo), [Joshua Fernandes](https://github.com/JoshuaFernandes-code), and [Chinmayee Kelkar](https://github.com/Cyee22).

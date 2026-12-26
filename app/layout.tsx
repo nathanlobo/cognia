@@ -19,9 +19,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://cogniax.vercel.app'),
+  alternates: { canonical: './' },
   title: 'Cognia | Dual-Task Exergaming for Cognitive Vitality & Dementia Care',
-  description: 'Combining real-time seated physical tracking with dynamic personalized memory recall to stimulate neuroplasticity with 100% on-device privacy and zero fall risk.',
+  description: 'Guided seated movement and personalized memory exercises with on-device camera processing for people living with mild cognitive impairment or dementia.',
   keywords: [
     'dementia care',
     'cognitive exergaming',
@@ -31,8 +32,7 @@ export const metadata: Metadata = {
     'Tom Kitwood person-centered care',
     'MediaPipe pose tracking',
     'neuroplasticity',
-    'senior wellness companion',
-    'Smart India Hackathon 2026'
+    'senior wellness companion'
   ],
   manifest: '/manifest.json',
   applicationName: 'Cognia',
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Cognia | Dual-Task Exergaming for Cognitive Vitality & Dementia Care',
-    description: 'Combining real-time seated physical tracking with dynamic personalized memory recall with 100% on-device privacy and zero fall risk.',
+    description: 'Guided seated movement and personalized memory exercises with on-device camera processing.',
     siteName: 'Cognia',
     locale: 'en_US',
     type: 'website',
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Cognia | Dual-Task Exergaming for Cognitive Vitality & Dementia Care',
-    description: 'Combining real-time seated physical tracking with dynamic personalized memory recall with 100% on-device privacy.',
+    description: 'Guided seated movement and personalized memory exercises with on-device camera processing.',
     images: ['/dementia-webapp-logo.png'],
   },
   robots: {
